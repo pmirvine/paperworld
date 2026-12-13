@@ -50,3 +50,21 @@ def frames(scene, frame_list, out):
         bpy.ops.render.render(write_still=True)
         el = time.time() - t0
         print(f"[render] frame {f} ({i + 1}/{len(frame_list)}) {el / (i + 1):.2f}s/frame", flush=True)
+
+
+def compositor(scene):
+    """Gentle bloom on anything brighter than paper can be (lanterns, windows, moon)."""
+    ng = bpy.data.node_groups.new("Comp", "CompositorNodeTree")
+    scene.compositing_node_group = ng
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = ng.nodes.new("CompositorNodeRLayers")
+    gl = ng.nodes.new("CompositorNodeGlare")
+    out = ng.nodes.new("NodeGroupOutput")
+    for name, val in (("Type", "Bloom"), ("Quality", "High"), ("Threshold", 1.2), ("Smoothness", 0.4),
+                      ("Strength", 0.55), ("Size", 0.75), ("Saturation", 1.0)):
+        try:
+            gl.inputs[name].default_value = val
+        except Exception as e:  # menu values differ across versions
+            print("[comp] glare", name, e)
+    ng.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    ng.links.new(gl.outputs["Image"], out.inputs[0])

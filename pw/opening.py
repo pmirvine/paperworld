@@ -64,7 +64,7 @@ def fold(P, origin, n, u, theta, r):
 
 
 def angles(t):
-    th1 = (math.pi - 0.035) * (C.smoother(C.lin(t, *FOLD1)) - C.ease_out(C.lin(t, *UNFOLD1), 2.2))
+    th1 = math.pi * (C.smoother(C.lin(t, *FOLD1)) - C.ease_out(C.lin(t, *UNFOLD1), 2.2))
     th2 = (math.pi - 0.05) * (C.smoother(C.lin(t, *FOLD2)) - C.smoother(C.lin(t, *UNFOLD2)))
     return max(th1, 0.0), max(th2, 0.0)
 
@@ -73,21 +73,22 @@ def deform(t, rest):
     x, y = rest[:, 0], rest[:, 1]
     P = rest.copy()
     # floating: slow travelling undulation, fading before the first fold
-    a = 0.05 * (1 - C.smooth(C.lin(t, 2.8, 3.8)))
+    a = 0.05 * (1 - C.smooth(C.lin(t, 2.6, 3.55)))
     if a > 0:
         P[:, 2] += a * (np.sin(1.7 * x - 1.3 * t + 0.6 * y) * (0.6 + 0.4 * (x / 3))
-                        + 0.5 * np.sin(1.1 * y + 0.9 * t)) + 0.012 * x * x * (1 - C.lin(t, 2.8, 3.8))
-    # the air under a falling sheet lifts its edges
-    fall = C.smooth(C.lin(t, 6.8, 7.6)) * (1 - C.smooth(C.lin(t, 7.6, 8.2)))
-    land = math.exp(-max(0.0, t - UNFOLD1[1]) * 5.0) * C.lin(t, UNFOLD1[1] - 0.25, UNFOLD1[1])
-    bounce = land * math.cos(max(0.0, t - UNFOLD1[1]) * 14.0)
-    P[:, 2] += (0.05 * fall + 0.07 * max(bounce, 0.0)) * ((np.abs(x) / 3) ** 3 + (np.abs(y) / 2) ** 3)
-    # residual creases appear as the sheet settles
-    P[:, 2] += relief(x, y) * C.smooth(C.lin(t, SETTLE[0], SETTLE[1]))
-
+                        + 0.5 * np.sin(1.1 * y + 0.9 * t)) + 0.012 * x * x * (1 - C.lin(t, 2.6, 3.55))
     th1, th2 = angles(t)
     P = fold(P, np.array([0.0, 0, 0]), np.array([1.0, 0, 0]), np.array([0, 0, 1.0]), th1, R1)
     P = fold(P, np.array([0.0, 0, 0]), np.array([0, 1.0, 0]), np.array([0, 0, 1.0]), th2, R2)
+    # applied after folding so the crease geometry stays valid:
+    # the air under a falling sheet lifts its edges, then it bounces as it lands
+    fall = C.smooth(C.lin(t, 6.8, 7.6)) * (1 - C.smooth(C.lin(t, 7.6, 8.2)))
+    land = math.exp(-max(0.0, t - UNFOLD1[1]) * 5.0) * C.lin(t, UNFOLD1[1] - 0.25, UNFOLD1[1])
+    bounce = land * math.cos(max(0.0, t - UNFOLD1[1]) * 14.0)
+    edge = (np.abs(x) / 3) ** 3 + (np.abs(y) / 2) ** 3
+    P[:, 2] += (0.05 * fall + 0.07 * max(bounce, 0.0)) * edge * (1 if th1 < 0.5 and th2 < 0.5 else 0.3)
+    # residual creases appear as the sheet settles
+    P[:, 2] += relief(x, y) * C.smooth(C.lin(t, SETTLE[0], SETTLE[1]))
     return P.astype(np.float32)
 
 
@@ -99,7 +100,8 @@ def transform(t):
     o = Vector((-1.5 * min(1, th1 / math.pi * 1.05), -1.0 * min(1, th2 / math.pi * 1.05), 0.0))
     k = C.smoother(C.lin(t, *DESCENT))
     rx = math.radians(74 - 4 * C.smooth(t / 6)) * (1 - k)
-    rz = math.radians(-24 + 14 * C.smooth(t / 6.5)) * (1 - k)
+    # starts nearly edge-on (a thin bright line), then turns to face us
+    rz = math.radians(-24 + 14 * C.smooth(t / 6.5) - 78 * (1 - C.smoother(C.lin(t, 0.2, 3.4)))) * (1 - k)
     ry = math.radians(4 * math.sin(t * 0.7)) * (1 - k)
     R = Euler((rx, ry, rz)).to_matrix()
     bob = Vector((0.0, 0.0, 0.05 * math.sin(t * 1.1)))
