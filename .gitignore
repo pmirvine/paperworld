@@ -1,0 +1,6 @@
+render/
+*.mp4
+*.mov
+__pycache__/
+*.blend1
+.DS_Store
