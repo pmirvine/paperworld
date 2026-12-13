@@ -142,9 +142,9 @@ def build_mountains(coll):
         ob = build_piece(f"Mountain{i}", coll, (x, hy), 0.0, right=right, left=left, fold_deg=38,
                          circle=None)
         stand = math.radians(88 + rng.uniform(-3, 3))
-        key_hinge(ob, lambda t, t0=t0, s=stand: pop(t, t0, 1.5, s, 5.0, 7.0), t0 - 0.1, t0 + 2.2,
+        key_hinge(ob, lambda t, t0=t0, s=stand: pop(t, t0, 2.6, s, 4.6, 6.8), t0 - 0.1, t0 + 3.4,
                   jitter=math.radians(0.12), seed=i)
-        key_fold(ob, lambda t, t0=t0: C.spring((t - t0 - 0.35) / 1.3, 5.0, 8.0), t0, t0 + 2.2)
+        key_fold(ob, lambda t, t0=t0: C.spring((t - t0 - 0.5) / 1.8, 5.0, 8.0), t0, t0 + 3.2)
         obs.append(ob)
     return obs
 

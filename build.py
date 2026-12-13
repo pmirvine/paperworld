@@ -153,6 +153,7 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--save", default="")
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--cam", default="", help="debug: static camera 'x,y,z,tx,ty,tz,lens'")
     args = ap.parse_args(argv)
 
     t0 = time.time()
@@ -167,6 +168,14 @@ def main():
     camera.build(C.collection("Camera", root))
     opening.build(coll)
     build_world(coll, lights)
+    if args.cam:
+        v = [float(a) for a in args.cam.split(",")]
+        cam = scene.camera
+        cam.animation_data_clear(); cam.data.animation_data_clear()
+        cam.location = v[:3]
+        cam.rotation_quaternion = (Vector(v[3:6]) - Vector(v[:3])).to_track_quat("-Z", "Y")
+        cam.data.lens = v[6]
+        cam.data.dof.use_dof = False
     print(f"[build] scene built in {time.time() - t0:.1f}s")
     if args.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save))

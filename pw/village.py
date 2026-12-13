@@ -104,7 +104,7 @@ HOUSES = [  # x, y, yaw(deg), w, d, h, gable, wall, roof, start
     (1.28, -1.56, 4, 0.15, 0.12, 0.10, 0.07, "cream", "terracotta", 21.1),
     (1.78, -1.62, -6, 0.13, 0.11, 0.085, 0.06, "rose", "slate", 21.5),
     (1.55, -1.12, 8, 0.17, 0.12, 0.09, 0.075, "ochre", "terracotta", 21.9),
-    (2.08, -1.15, -3, 0.14, 0.12, 0.11, 0.07, "cream", "slate", 22.3),
+    (2.42, -1.6, -3, 0.14, 0.12, 0.11, 0.07, "cream", "slate", 22.3),
     (2.55, -1.12, 6, 0.12, 0.10, 0.08, 0.06, "mustard", "terracotta", 22.7),
 ]
 
@@ -166,14 +166,14 @@ def build_house(coll, i, spec, lights_coll):
 
 
 # ------------------------------------------------------------------ windmill
-WINDMILL = (2.42, -1.6, 22.6)
+WINDMILL = (2.02, -1.13, 22.6)
 
 
 def build_windmill(coll):
     x, y, t0 = WINDMILL
     z = floor_z(x, y)
     root = C.empty("Windmill", coll, (x, y, z))
-    root.rotation_euler = (0, 0, math.radians(-20))
+    root.rotation_euler = (0, 0, math.radians(13))
     H, r0, r1 = 0.26, 0.055, 0.036
     n = 6
     verts, faces = [], []

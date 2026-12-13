@@ -17,6 +17,7 @@ def setup(scene, res, samples):
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_depth = "16" if res[0] >= 3840 else "8"
     scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.compression = 15
     e = scene.eevee
     e.taa_render_samples = samples
     e.use_raytracing = True

@@ -20,7 +20,7 @@ def water_z(x, y, s=None):
 
 
 # ------------------------------------------------------------------ boat
-BOAT_S = [(19.2, 0.11), (30.2, 0.615), (36.0, 0.80), (45.0, 0.9)]   # (time, fraction of river)
+BOAT_S = [(19.3, 0.42), (30.2, 0.615), (36.0, 0.78), (45.0, 0.88)]   # (time, fraction of river)
 
 
 def boat_s(t):
@@ -30,7 +30,7 @@ def boat_s(t):
     return RIVER.length * float(np.interp(t, ts, ss))
 
 
-def build_boat(coll, t_fold=18.4):
+def build_boat(coll, t_fold=18.7):
     root = C.empty("Boat", coll)
     hull_m = net_mats("boat_hull", PAL["cream"], inner_hex=PAL["cream"])
     sail_m = net_mats("boat_sail", PAL["sail"], inner_hex=PAL["sail"])

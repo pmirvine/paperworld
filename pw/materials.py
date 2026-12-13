@@ -59,25 +59,25 @@ def paper(name, color, rough=0.82, translucency=0.22, fibre=1.0, edge=False,
     v = vec.outputs[0]
 
     # fine pulp grain
-    grain = b.n("ShaderNodeTexNoise", Vector=v, Scale=900.0, Detail=4.0, Roughness=0.55)
+    grain = b.n("ShaderNodeTexNoise", Vector=v, Scale=320.0, Detail=5.0, Roughness=0.6)
     # long fibres: stretch coordinates in one direction
     stretch = b.n("ShaderNodeVectorMath", _operation="MULTIPLY", ins={0: v})
-    stretch.inputs[1].default_value = (1.0, 0.08, 1.0)
-    fib = b.n("ShaderNodeTexNoise", Vector=stretch.outputs[0], Scale=260.0, Detail=3.0, Roughness=0.6)
+    stretch.inputs[1].default_value = (1.0, 0.12, 1.0)
+    fib = b.n("ShaderNodeTexNoise", Vector=stretch.outputs[0], Scale=110.0, Detail=4.0, Roughness=0.6)
     fibr = b.n("ShaderNodeMapRange", Value=fib.outputs["Fac"], **{"From Min": 0.55, "From Max": 0.75})
     # cross fibres
     stretch2 = b.n("ShaderNodeVectorMath", _operation="MULTIPLY", ins={0: v})
     stretch2.inputs[1].default_value = (0.1, 1.0, 1.0)
-    fib2 = b.n("ShaderNodeTexNoise", Vector=stretch2.outputs[0], Scale=210.0, Detail=3.0, Roughness=0.6)
+    fib2 = b.n("ShaderNodeTexNoise", Vector=stretch2.outputs[0], Scale=95.0, Detail=4.0, Roughness=0.6)
     fibr2 = b.n("ShaderNodeMapRange", Value=fib2.outputs["Fac"], **{"From Min": 0.58, "From Max": 0.78})
     h1 = b.n("ShaderNodeMath", _operation="MULTIPLY_ADD", ins={0: fibr.outputs[0], 1: 0.6, 2: grain.outputs["Fac"]})
     h2 = b.n("ShaderNodeMath", _operation="MULTIPLY_ADD", ins={0: fibr2.outputs[0], 1: 0.4, 2: h1.outputs[0]})
-    bump = b.n("ShaderNodeBump", Height=h2.outputs[0], Strength=0.18 * fibre, Distance=0.0006)
+    bump = b.n("ShaderNodeBump", Height=h2.outputs[0], Strength=0.32 * fibre, Distance=0.0012)
 
     # low-frequency mottling of the pulp (cloudiness), +/- a few percent
     cloud = b.n("ShaderNodeTexNoise", Vector=v, Scale=9.0, Detail=5.0, Roughness=0.6)
-    cl = b.n("ShaderNodeMapRange", Value=cloud.outputs["Fac"], **{"From Min": 0.3, "From Max": 0.7, "To Min": 0.93, "To Max": 1.03})
-    fibtint = b.n("ShaderNodeMapRange", Value=fibr.outputs[0], **{"To Min": 1.0, "To Max": 0.965})
+    cl = b.n("ShaderNodeMapRange", Value=cloud.outputs["Fac"], **{"From Min": 0.3, "From Max": 0.7, "To Min": 0.91, "To Max": 1.035})
+    fibtint = b.n("ShaderNodeMapRange", Value=fibr.outputs[0], **{"To Min": 1.0, "To Max": 0.93})
     tint = b.n("ShaderNodeMath", _operation="MULTIPLY", ins={0: cl.outputs[0], 1: fibtint.outputs[0]})
 
     if color_attr:

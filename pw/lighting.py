@@ -104,13 +104,19 @@ def build(coll, scene):
     # moon-key: cool, high and from behind right
     moon = light(coll, "MoonKey", "SPOT", (3.0, 5.0, 6.5), (0, -0.5, 0), 0, kelvin(8500),
                  size=0.8, spot=70, blend=0.8)
-    C.animate_every_frame(moon.data, "energy", lambda t: 1400 * S(L(t, 35.0, 39.0)))
+    C.animate_every_frame(moon.data, "energy", lambda t: 1100 * S(L(t, 35.0, 39.0)))
     # soft fill from the camera side
     fill = light(coll, "Fill", "AREA", (-2.0, -7.0, 3.0), (0, 0, 0), 0, kelvin(6500), size=5.0)
     C.animate_every_frame(fill.data, "energy",
                           lambda t: 160 * S(L(t, 0.0, 10.0)) * (1 - 0.35 * S(L(t, 33.0, 38.0))))
     C.animate_every_frame(fill.data, "color", lambda t: kmix(6500, 12000, S(L(t, 31.0, 38.0))))
     # fade to black at the very end
-    C.animate_every_frame(scene, "view_settings.exposure", lambda t: -9.0 * C.ease_in(L(t, 43.3, 45.0), 2))
+    # fade to black at the end, plus the faint frame-to-frame exposure flicker of
+    # real stop-motion (changes once per pose, never between)
+    def exposure(t):
+        pose = C.F(C.posed_time(t))
+        flick = 0.018 * (((pose * 2654435761) % 1000) / 500.0 - 1.0)
+        return -9.0 * C.ease_in(L(t, 43.3, 45.0), 2) + flick
+    C.animate_every_frame(scene, "view_settings.exposure", exposure, interp="CONSTANT")
     rig.update(hang=hang, key=key, rim=rim, glow=glow, moon=moon, fill=fill)
     return rig
