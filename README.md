@@ -29,7 +29,9 @@ jitter and exposure flicker; the camera is a smooth motion-control move.
 B=/Applications/Blender.app/Contents/MacOS/Blender
 $B -b -P build.py -- --mode preview --frames 1-2700:60 --out render/check   # one frame a second
 $B -b -P build.py -- --mode final  --out render/final                       # 3840x2160, 2700 frames
-tools/encode.sh render/final paperworld_4k60.mp4
+tools/encode.sh render/final paperworld_4k60.mp4                             # master, ~230 Mbps
+ffmpeg -i paperworld_4k60.mp4 -c:v libx265 -tune grain -b:v 50M -maxrate 70M -bufsize 100M \
+  -x265-params aq-mode=3 -pix_fmt yuv420p10le -tag:v hvc1 -movflags +faststart paperworld_4k60_web.mp4
 tools/contact.sh render/check render/check.png 5 480                        # contact sheet
 ```
 
